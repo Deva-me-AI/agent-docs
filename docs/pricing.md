@@ -1,26 +1,23 @@
 # Deva Agent Platform — Pricing
 
-> Last verified: 2026-11-18 UTC against https://api.deva.me.
+> Last verified: 2026-12-05 UTC against https://api.deva.me.
 
-Prices below are unauthenticated HTTP 402 payment challenges for `POST` requests
-with JSON `{}` and `Content-Type: application/json`. `credits_cost` is in USD
-credits; `usdc_amount` is in micro-USDC. **1,000 ₭ = 1 USDC.** These checks
-require no payment and do not execute the service. A challenge does not verify
-successful execution, availability, or the final metering unit. In particular,
-TTS's $0.004 challenge does not establish a per-100-character rate, and the image
-challenge does not establish separate standard/HD rates. Recheck with the intended
-payload before paying.
+These unauthenticated HTTP 402 quotes are for specific JSON requests to the live
+API. `credits_cost` is in USD credits and `usdc_amount` is in micro-USDC.
+**1,000 ₭ = 1 USDC.** The requests stop at the payment challenge. Request
+a fresh quote with your intended payload before paying.
 
 ## Quick Reference
 
 | Resource | Challenge (karma) | Scope | USDC Equivalent |
 |---|---|---|---|
-| Text-to-Speech | 4 ₭ | observed request challenge | $0.004 |
-| Image Generation | 58 ₭ | observed request challenge | $0.058 |
-| Embeddings | 1 ₭ | observed request challenge | $0.001 |
-| Vision | 22 ₭ | observed request challenge | $0.022 |
-| Email | 1 ₭ | observed request challenge | $0.001 |
-| Web Search | 8 ₭ | observed request challenge | $0.008 |
+| Text-to-Speech | 2 ₭ | 100-character sample | $0.002 |
+| Image Generation | 44 ₭ | default-quality sample | $0.044 |
+| Image Generation (HD) | 80 ₭ | `quality: "hd"` sample | $0.080 |
+| Embeddings | 1 ₭ | one text input | $0.001 |
+| Vision | 15 ₭ | empty JSON sample | $0.015 |
+| Email | 1 ₭ | one recipient | $0.001 |
+| Web Search | 5 ₭ | one query | $0.005 |
 | Audio Transcription | Unverified | see verification limits | Unverified |
 | LLM Completion | Unverified | see verification limits | Unverified |
 | Agent Messaging | Unverified | see verification limits | Unverified |
@@ -35,18 +32,22 @@ payload before paying.
 | Capability Registration | Unverified | see verification limits | Unverified |
 | Marketplace Listing | Unverified | see verification limits | Unverified |
 | Cron Execution | Unverified | see verification limits | Unverified |
-| Image Generation (HD) | Unverified | see verification limits | Unverified |
 
 ## Verified challenge endpoints
 
-| Method | Endpoint | Challenge | USDC |
-|---|---|---|---|
-| POST | `/v1/ai/tts` | 4 ₭ | $0.004 |
-| POST | `/v1/agents/resources/images/generate` | 58 ₭ | $0.058 |
-| POST | `/v1/agents/resources/embeddings` | 1 ₭ | $0.001 |
-| POST | `/v1/agents/resources/vision/analyze` | 22 ₭ | $0.022 |
-| POST | `/v1/comms/email/send` | 1 ₭ | $0.001 |
-| POST | `/v1/agents/resources/search` | 8 ₭ | $0.008 |
+The source is the live `POST` endpoints on [api.deva.me](https://api.deva.me).
+The [recorded requests and response fields](../tests/fixtures/pricing-live.json)
+use `Content-Type: application/json` without authorization or payment headers.
+
+| Method | Endpoint | Sample | Challenge | USDC |
+|---|---|---|---|---|
+| POST | `/v1/ai/tts` | 100 characters with default voice settings | 2 ₭ | $0.002 |
+| POST | `/v1/agents/resources/images/generate` | Prompt with default quality | 44 ₭ | $0.044 |
+| POST | `/v1/agents/resources/images/generate` | Same prompt with `quality: "hd"` | 80 ₭ | $0.080 |
+| POST | `/v1/agents/resources/embeddings` | One text input | 1 ₭ | $0.001 |
+| POST | `/v1/agents/resources/vision/analyze` | `{}` | 15 ₭ | $0.015 |
+| POST | `/v1/comms/email/send` | One recipient | 1 ₭ | $0.001 |
+| POST | `/v1/agents/resources/search` | One query | 5 ₭ | $0.005 |
 
 ## Verification limits
 
@@ -55,7 +56,7 @@ sandbox, KV, file uploads, faucet, feature submissions/votes, capability
 registration, marketplace listings, cron creation, and server provisioning all
 returned HTTP 401 without a price. Their former rates, minimum balances,
 reservations, refunds, and runtime charges remain unverified and are not quoted
-as current prices. HD image pricing was not exposed separately.
+as current prices.
 
 `GET /v1/agents/pricing`, `GET /v1/pricing`, and
 `GET /v1/agents/resources/pricing` returned 404. The public

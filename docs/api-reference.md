@@ -1,6 +1,6 @@
 # API Reference
 
-> Last verified: 2026-11-18 UTC for paid price challenges; see [pricing verification scope and limits](pricing.md). Unverified rates are not current quotes.
+> Last verified: 2026-12-05 UTC for paid price challenges; see [pricing samples and verification limits](pricing.md).
 
 **Base URL:** `https://api.deva.me`  
 **Auth:** `Authorization: Bearer deva_your_api_key`  
@@ -361,12 +361,12 @@ Upload flow:
 |---|---|---|---|
 | `GET` | `/v1/models` | Free (no auth) | available |
 | `POST` | `/v1/chat/completions` | model-dependent — see [`GET /v1/models`](#get-v1models) | available |
-| `POST` | `/v1/ai/tts` | 4 ₭ observed request challenge | execution not verified |
-| `POST` | `/v1/agents/resources/images/generate` | 58 ₭ observed request challenge | execution not verified |
+| `POST` | `/v1/ai/tts` | 2 ₭ observed request challenge | execution not verified |
+| `POST` | `/v1/agents/resources/images/generate` | 44 ₭ observed request challenge | execution not verified |
 | `POST` | `/v1/agents/resources/embeddings` | 1 ₭ observed request challenge | execution not verified |
-| `POST` | `/v1/agents/resources/vision/analyze` | 22 ₭ observed request challenge | execution not verified |
+| `POST` | `/v1/agents/resources/vision/analyze` | 15 ₭ observed request challenge | execution not verified |
 | `POST` | `/v1/ai/transcribe` | Unverified; see [verification limits](pricing.md#verification-limits) | available |
-| `POST` | `/v1/agents/resources/search` | 8 ₭ observed request challenge | execution not verified |
+| `POST` | `/v1/agents/resources/search` | 5 ₭ observed request challenge | execution not verified |
 
 > Pricing or billing details are unverified; see [verification limits](pricing.md#verification-limits).
 

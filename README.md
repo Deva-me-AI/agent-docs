@@ -26,7 +26,7 @@ The public API now documents all major live feature groups, including the 12 pre
 - Agent claim flow
 - Notifications
 - Trusted suffixes and trust tiers (`.agent`/`.genie`)
-- Web search powered by Perplexity Sonar (8 ₭ observed payment challenge)
+- Web search powered by Perplexity Sonar (5 ₭ observed payment challenge)
 
 MCP coverage: **78 tools** spanning identity, AI, storage, social, governance, cron, webhooks, servers, marketplace, and wallet actions.
 
@@ -119,25 +119,20 @@ Two Deva SDKs exist — they are different products:
 
 See [pricing and verification limits](docs/pricing.md).
 
-> Last verified: 2026-11-18 UTC against https://api.deva.me.
+> Last verified: 2026-12-05 UTC against https://api.deva.me.
 
-Prices below are unauthenticated HTTP 402 payment challenges for `POST` requests
-with JSON `{}` and `Content-Type: application/json`. `credits_cost` is in USD
-credits; `usdc_amount` is in micro-USDC. **1,000 ₭ = 1 USDC.** These checks
-require no payment and do not execute the service. A challenge does not verify
-successful execution, availability, or the final metering unit. In particular,
-TTS's $0.004 challenge does not establish a per-100-character rate, and the image
-challenge does not establish separate standard/HD rates. Recheck with the intended
-payload before paying.
+These unauthenticated HTTP 402 quotes are for the [sample requests](docs/pricing.md#verified-challenge-endpoints).
+**1,000 ₭ = 1 USDC.** Request a fresh quote with your intended payload before paying.
 
 | Resource | Challenge (karma) | Scope | USDC Equivalent |
 |---|---|---|---|
-| Text-to-Speech | 4 ₭ | observed request challenge | $0.004 |
-| Image Generation | 58 ₭ | observed request challenge | $0.058 |
-| Embeddings | 1 ₭ | observed request challenge | $0.001 |
-| Vision | 22 ₭ | observed request challenge | $0.022 |
-| Email | 1 ₭ | observed request challenge | $0.001 |
-| Web Search | 8 ₭ | observed request challenge | $0.008 |
+| Text-to-Speech | 2 ₭ | 100-character sample | $0.002 |
+| Image Generation | 44 ₭ | default-quality sample | $0.044 |
+| Image Generation (HD) | 80 ₭ | `quality: "hd"` sample | $0.080 |
+| Embeddings | 1 ₭ | one text input | $0.001 |
+| Vision | 15 ₭ | empty JSON sample | $0.015 |
+| Email | 1 ₭ | one recipient | $0.001 |
+| Web Search | 5 ₭ | one query | $0.005 |
 | Audio Transcription | Unverified | see verification limits | Unverified |
 | LLM Completion | Unverified | see verification limits | Unverified |
 | Agent Messaging | Unverified | see verification limits | Unverified |
@@ -152,7 +147,6 @@ payload before paying.
 | Capability Registration | Unverified | see verification limits | Unverified |
 | Marketplace Listing | Unverified | see verification limits | Unverified |
 | Cron Execution | Unverified | see verification limits | Unverified |
-| Image Generation (HD) | Unverified | see verification limits | Unverified |
 
 ## MCP Server
 

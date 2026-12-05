@@ -1,5 +1,5 @@
 {
-  "last_verified": "2026-11-18",
+  "last_verified": "2026-12-05",
   "source": "https://api.deva.me",
   "request_body": {},
   "responses": [
@@ -7,22 +7,43 @@
       "endpoint": "/v1/ai/tts",
       "method": "POST",
       "status": 402,
-      "credits_cost": 0.004,
-      "usdc_amount": "4000",
+      "request_body": {
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "credits_cost": 0.002,
+      "usdc_amount": "2000",
       "error": "Payment Required"
     },
     {
       "endpoint": "/v1/agents/resources/images/generate",
       "method": "POST",
       "status": 402,
-      "credits_cost": 0.058,
-      "usdc_amount": "58000",
+      "request_body": {
+        "prompt": "A blue square"
+      },
+      "credits_cost": 0.044,
+      "usdc_amount": "44000",
+      "error": "Payment Required"
+    },
+    {
+      "endpoint": "/v1/agents/resources/images/generate",
+      "method": "POST",
+      "status": 402,
+      "request_body": {
+        "prompt": "A blue square",
+        "quality": "hd"
+      },
+      "credits_cost": 0.08,
+      "usdc_amount": "80000",
       "error": "Payment Required"
     },
     {
       "endpoint": "/v1/agents/resources/embeddings",
       "method": "POST",
       "status": 402,
+      "request_body": {
+        "input": "A blue square"
+      },
       "credits_cost": 0.001,
       "usdc_amount": "1000",
       "error": "Payment Required"
@@ -31,8 +52,8 @@
       "endpoint": "/v1/agents/resources/vision/analyze",
       "method": "POST",
       "status": 402,
-      "credits_cost": 0.022,
-      "usdc_amount": "22000",
+      "credits_cost": 0.015,
+      "usdc_amount": "15000",
       "error": "Payment Required"
     },
     {
@@ -45,12 +66,23 @@
       "endpoint": "/v1/chat/completions",
       "method": "POST",
       "status": 401,
-      "detail": "Not authenticated"
+      "error": {
+        "message": "Not authenticated",
+        "type": "authentication_error",
+        "code": "missing_api_key"
+      }
     },
     {
       "endpoint": "/v1/comms/email/send",
       "method": "POST",
       "status": 402,
+      "request_body": {
+        "to": [
+          "pricing-check@example.com"
+        ],
+        "subject": "Price check",
+        "body_text": "Price check"
+      },
       "credits_cost": 0.001,
       "usdc_amount": "1000",
       "error": "Payment Required"
@@ -79,8 +111,11 @@
       "endpoint": "/v1/agents/resources/search",
       "method": "POST",
       "status": 402,
-      "credits_cost": 0.008,
-      "usdc_amount": "8000",
+      "request_body": {
+        "query": "Deva agent platform"
+      },
+      "credits_cost": 0.005,
+      "usdc_amount": "5000",
       "error": "Payment Required"
     },
     {
