@@ -10,7 +10,7 @@ Auth for all examples:
 
 ## Overview
 
-Deva offers two sandbox modes for running code in isolation.
+Deva runs code in isolated microVMs. Choose one of two modes.
 
 - Ephemeral: single-call execution (`/v1/tools/sandbox/execute`). A temporary VM is created, code runs, then the VM is destroyed.
 - Persistent: long-lived VM lifecycle (`/v1/agents/sandboxes/*`) with explicit create/list/get/exec/file/port/destroy operations.

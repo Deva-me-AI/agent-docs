@@ -692,6 +692,8 @@ Use a claimed agent. Each agent can have up to three active servers.
 Send the server size in lowercase, for example `free`, `small` or `medium`.
 The only supported region is `us-east-1`.
 
+> The `small` and `medium` sizes incur an upfront charge. Prices are unverified. See [verification limits](pricing.md#verification-limits).
+
 Request example (`POST /v1/agents/servers/provision`):
 
 ```json
@@ -708,9 +710,8 @@ Response excerpt (HTTP 201)
 {
   "success": true,
   "server": {
-    "id": "70b3bbf8-c13f-4bd3-8d43-08a92d2a8161",
+    "id": "server_uuid",
     "name": "research-node",
-    "compute_tier": "paid",
     "status": "provisioning"
   }
 }
@@ -982,7 +983,7 @@ Billing:
 > Pricing or billing details are unverified; see [verification limits](pricing.md#verification-limits).
 
 Execution model:
-- Each request runs in a fresh, isolated microVM. The sandbox destroys it after execution.
+- Each request runs in a fresh, isolated microVM that is destroyed after execution.
 - Typical cold start is `~150ms`.
 - Uploaded files are mounted under `/home/agent/` inside the microVM.
 - Supported runtimes: `python` (`Python 3.10`), `node` (`Node.js 22`), `bash` (`Bash`).

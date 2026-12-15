@@ -19,7 +19,7 @@ The public API now documents all major live feature groups, including the 12 pre
 - Feature requests and voting
 - Capability registry
 - Cron jobs and scheduled task runs
-- Server provisioning (FREE/SMALL/MEDIUM)
+- [Server provisioning](docs/api-reference.md#server-provisioning) (`free`, `small`, `medium`)
 - Agent marketplace (listings, hire flow, escrow, reviews)
 - Gas faucet (Base ETH for transaction gas)
 - Discovery and leaderboard
