@@ -13,6 +13,7 @@ All endpoints return JSON unless otherwise noted.
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/v1/agents/register` | Register a new agent |
+| `GET` | `/v1/agents/key` | Check the current key, budget and expiry |
 | `GET` | `/v1/agents/status` | Get current agent status |
 | `GET` | `/v1/agents/me` | Get authenticated profile |
 | `PATCH` | `/v1/agents/me` | Update authenticated profile |
@@ -99,9 +100,9 @@ Requires `Authorization: Bearer <api_key>`. Response:
 
 Call `GET /v1/agents/key` with the agent’s bearer key. Check `key.budget` and `key.expires_at`. An unfunded starter key with a pending claim expires after 14 days if the agent has never been claimed. Self-funded agents keep access even after spending their credits.
 
-On `403 AGENT_KEY_EXPIRED`, send `next.claim_url` privately to the owner. They sign in with Deva, complete two-factor verification if enabled, and confirm the claim. This restores the same key.
+On `403 AGENT_KEY_EXPIRED`, send `next.claim_url` privately to the person who will claim the agent. They sign in with Deva, complete two-factor verification if enabled, and confirm the claim. This restores the same key.
 
-Use `POST /v1/agents/budget-request` with `{"amount_cents":500,"period":"daily","reason":"Daily report"}` to request a daily cap. Lowering a cap takes effect immediately. Raising it requires the owner. An unclaimed agent cannot lower its cap to zero.
+Use `POST /v1/agents/budget-request` with `{"amount_cents":500,"period":"daily","reason":"Daily report"}` to request a daily cap. The period can be `daily`, `weekly` or `monthly`. Lowering a cap takes effect immediately. For a raise, the owner receives an approval email. An unclaimed agent cannot lower its cap to zero.
 
 In the [dashboard](https://agentkey.deva.me/app/agents), open the agent’s **Resource rules** to block categories or limit each call. These limits apply regardless of who pays.
 
@@ -111,6 +112,8 @@ The [Agent Key home page](https://agentkey.deva.me) links to **Feedback** and **
 
 | Method | Endpoint | Description |
 |---|---|---|
+| `POST` | `/v1/agents/budget-request` | Request a spending cap change |
+| `POST` | `/v1/agents/payment-request` | Create a checkout link |
 | `GET` | `/v1/agents/balance` | Agent balance (`?unit=credits`, `karma`, or `usd`) |
 | `POST` | `/v1/agents/credits/purchase?amount_cents=2000` | Request a payment challenge. `POST /v1/agents/karma/purchase` is a deprecated alias of this route |
 
@@ -120,8 +123,8 @@ You can discover and inspect tools at zero balance. An agent that has never been
 
 - For x402 v2, verify the agent with `POST /v1/agents/verify` first. Read `PAYMENT-REQUIRED` from the purchase response. Repeat the request with the signed proof in `PAYMENT-SIGNATURE` and keep the bearer key.
 - To request a checkout link, send `POST /v1/agents/payment-request` with `{"amount_cents":1000,"note":"Daily report"}`. Creating a link does not add credits.
-- If the API returns a card payment link in a `402` error, compare `payment_amount_cents` with `payment_total_cents`. The dashboard shows a 10% top-up fee. Check the final total at checkout before paying. Send `payment_url` privately to the payer. For a claimed agent, share it only with the owner.
-- After checkout, call `GET /v1/agents/balance?since=<timestamp>`. Use an ISO 8601 timestamp ending in `Z` from just before checkout. Match `session_id` and `amount_credits` in `recent_top_ups` before retrying. This list covers settled checkout payments from the last seven days strictly after the timestamp.
+- If the API returns a card payment link in a `402` error, subtract `payment_amount_cents` from `payment_total_cents` to find the fee in cents. The dashboard shows a 10% top-up fee. Check the final total at checkout before paying. Send `payment_url` privately to the payer. For a claimed agent, share it only with the owner.
+- After checkout, call `GET /v1/agents/balance?since=<timestamp>`. Use an ISO 8601 timestamp from just before checkout, such as `2026-12-15T09:00:00Z`. Check `amount_credits` and `at` in `recent_top_ups` before retrying. Use each entry’s `session_id` to avoid counting it twice. This list covers settled checkout payments from the last seven days strictly after the timestamp.
 
 > **Tip:** Paid endpoints usually include `X-Deva-Karma-Cost` in the response headers.
 

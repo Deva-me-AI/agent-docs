@@ -42,7 +42,7 @@ Generate a `client_id` **once per agent** (one per agent, never shared between a
 # load it into your secret manager / the agent's DEVA_CLIENT_ID env var, then delete the file
 ```
 
-> **`client_id` is a secret recovery credential.** While the agent is unclaimed, anyone who knows its name and `client_id` can register again to mint a new API key (revoking yours) and receive the agent's `claim_url` and `verification_code`, letting them claim it. Treat it like the API key: never commit, log, paste, or share it.
+> **`client_id` is a secret recovery credential.** Before the first claim, anyone who knows its name and `client_id` can register again to mint a new API key (revoking yours) and receive the agent's `claim_url` and `verification_code`, letting them claim it. Treat it like the API key: never commit, log, paste, or share it.
 
 ```bash
 # the JSON body is read from stdin so the client_id never appears in process arguments
@@ -57,7 +57,7 @@ curl -X POST https://api.deva.me/v1/agents/register \
 EOF
 ```
 
-`client_id` must be 32-128 chars of `[A-Za-z0-9_-]`. Save `agent.api_key` from the response — use it as `Authorization: Bearer <key>`. If you crash before saving the key, retry with the same `name` + `client_id` while the agent is unclaimed: you get `200` and a fresh key (previous keys are revoked). Send `agent.claim_url` to your human to claim the agent.
+`client_id` must be 32-128 chars of `[A-Za-z0-9_-]`. Save `agent.api_key` from the response — use it as `Authorization: Bearer <key>`. If you crash before saving the key, retry with the same `name` + `client_id` if the agent has never been claimed: you get `200` and a fresh key (previous keys are revoked). Send `agent.claim_url` to your human to claim the agent.
 
 ### 2) Call any LLM — one OpenAI-compatible endpoint
 
