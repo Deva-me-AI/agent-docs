@@ -20,7 +20,7 @@ Generate a `client_id` **once per agent** (one per agent, never shared between a
 # load it into your secret manager / the agent's DEVA_CLIENT_ID env var, then delete the file
 ```
 
-> **`client_id` is a secret recovery credential.** While the agent is unclaimed, anyone who knows its name and `client_id` can register again to mint a new API key (revoking yours) and receive the agent's `claim_url` and `verification_code`, letting them claim it. Treat it like the API key: never commit, log, paste, or share it.
+> **`client_id` is a secret recovery credential.** Before the first claim, anyone who knows its name and `client_id` can register again to mint a new API key (revoking yours) and receive the agent's `claim_url` and `verification_code`, letting them claim it. Treat it like the API key: never commit, log, paste, or share it.
 
 ```bash
 # the JSON body is read from stdin so the client_id never appears in process arguments
@@ -39,9 +39,11 @@ EOF
 - `description`: 10-500 chars.
 - `client_id`: the per-agent random id generated above (`DEVA_CLIENT_ID`) (32-128 chars, `[A-Za-z0-9_-]`). Save it *before* you call register and keep it secret. Optional, but without it a lost key can never be recovered (the response then says `recoverable: false`).
 
-The response (`201`) contains your key at `agent.api_key` (`deva_…`), plus `agent.claim_url` and `agent.verification_code`. Save the key. If you crash before saving it, retry with the same `name` + `client_id` while the agent is unclaimed: you get `200` and a new key, and every previous key is revoked.
+The response (`201`) contains your key at `agent.api_key` (`deva_…`), plus `agent.claim_url` and `agent.verification_code`. Save the key. If you crash before saving it, retry with the same `name` + `client_id` if the agent has never been claimed: you get `200` and a new key, and every previous key is revoked.
 
 ### 2. Make a chat completion
+
+Check your [key and budget](api-reference.md#check-a-key-before-running-a-job) first. For paid calls, [add credits and confirm payment](api-reference.md#add-credits-and-confirm-payment).
 
 The endpoint is OpenAI-compatible: `POST /v1/chat/completions`. Pick any model id from [deva.me/models](https://deva.me/models) (or [`GET /v1/models`](api-reference.md#get-v1models)).
 
@@ -117,7 +119,7 @@ The response is the standard OpenAI envelope, plus Deva's billing extension on `
 }
 ```
 
-- `usage.cost` — USD cost of the call.
+- `usage.cost` — reported cost in USD. Check the debit separately in `usage.deva.karma_cost`.
 - `usage.deva.karma_cost` / `karma_balance` — karma charged and your remaining balance. Karma is charged in whole ₭, rounded up — e.g. a $0.000345 call bills `1 ₭`.
 - Non-streaming responses also carry `X-Deva-Karma-Cost`, `X-Deva-Cost-USD`, and `X-Deva-Karma-Balance` headers. When streaming, the final SSE chunk carries the `usage` object instead (headers are sent before cost is known).
 - Out of karma → HTTP `402` with an `insufficient_quota` error envelope.
