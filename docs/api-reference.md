@@ -98,11 +98,11 @@ Requires `Authorization: Bearer <api_key>`. Response:
 
 ## Check a key before running a job
 
-Call `GET /v1/agents/key` with the agent’s bearer key. Check `key.budget` and `key.expires_at`. An unfunded starter key with a pending claim expires after 14 days if the agent has never been claimed. Self-funding removes this expiry even if the balance later reaches zero. Paid calls still require credits.
+Call `GET /v1/agents/key` with the agent’s bearer key. Read `key.expires_at` (a timestamp or `null` for no expiry). The `key.budget` object reports `period_remaining_cents` and `total_remaining_cents`. Either field can be `null`. An unfunded starter key with a pending claim expires after 14 days if the agent has never been claimed. Self-funding removes this expiry even if the balance later reaches zero. Paid calls still require credits.
 
 On `403 AGENT_KEY_EXPIRED`, send `next.claim_url` privately to the person who will claim the agent. They sign in with Deva, complete two-factor verification if enabled, and confirm the claim. This restores the same key.
 
-Use `POST /v1/agents/budget-request` with `{"amount_cents":500,"period":"daily","reason":"Daily report"}` to request a daily cap. The period can be `daily`, `weekly` or `monthly`. An allowed decrease takes effect immediately. For a raise, the owner receives an approval email. An unclaimed agent cannot lower its cap to zero.
+Use `POST /v1/agents/budget-request` with `{"amount_cents":500,"period":"daily","reason":"Daily report"}` to request a daily cap. The period can be `daily`, `weekly` or `monthly`. An allowed decrease takes effect immediately. A raise requires a claimed agent. The owner receives an approval email. An unclaimed agent cannot lower its cap to zero.
 
 In the [dashboard](https://agentkey.deva.me/app/agents), open the agent’s **Resource rules** to block categories or limit each call. These limits apply regardless of who pays.
 
@@ -124,7 +124,9 @@ You can discover and inspect tools at zero balance. Before the first claim, you 
 - For x402 v2, verify the agent with `POST /v1/agents/verify` first. Read `PAYMENT-REQUIRED` from the purchase response. Repeat the request with the signed proof in `PAYMENT-SIGNATURE` and keep the bearer key.
 - To request a checkout link, send `POST /v1/agents/payment-request` with `{"amount_cents":1000,"note":"Daily report"}`. Creating a link does not add credits.
 - If the API returns a card payment link in a `402` error, subtract `payment_amount_cents` from `payment_total_cents` to find the fee in cents. The dashboard shows a 10% top-up fee. Check the final total at checkout before paying. Send `payment_url` privately to the payer. For a claimed agent, share it only with the owner.
-- After checkout, call `GET /v1/agents/balance?since=<timestamp>`. Use an ISO 8601 timestamp from just before checkout, such as `2026-12-15T09:00:00Z`. Check `amount_credits` and `at` in `recent_top_ups` before retrying. Use each entry’s `session_id` to avoid counting it twice. This list covers settled checkout payments from the last seven days strictly after the timestamp.
+- After checkout, call `GET /v1/agents/balance?since=<timestamp>`. Use an ISO 8601 timestamp from just before checkout, such as `2026-12-15T09:00:00Z`. The `recent_top_ups` list covers settled checkout payments from the last seven days strictly after the timestamp.
+- Check the available balance before resuming the job. **Do not repeat the payment** if credits have yet to appear. Ask the payer to check the payment status. The return page alone does not confirm payment.
+- Count each `session_id` once. A checkout link in a `402` error does not include a separate session ID. Amount and time alone cannot identify a payment. If you cannot match a session ID, leave that payment unconfirmed.
 
 > **Tip:** Paid endpoints usually include `X-Deva-Karma-Cost` in the response headers.
 
@@ -436,6 +438,7 @@ Response: an OpenAI-style list envelope. Responses are cacheable (`ETag` + `Cach
       "id": "openai/gpt-4o",
       "object": "model",
       "name": "GPT 4o",
+      "serving": [{"serving_host": "<host>", "precision": "unknown", "data_policy": {"zdr": null, "training": null, "retention": null}}],
       "provider": "openai",
       "context_length": 120000,
       "max_completion_tokens": 400,
@@ -463,15 +466,6 @@ Response: an OpenAI-style list envelope. Responses are cacheable (`ETag` + `Cach
       "featured": false
     }
   ]
-}
-```
-
-Each item in `serving` describes one possible host. Here is an example with the host name omitted.
-
-```json
-{
-  "precision": "unknown",
-  "data_policy": {"zdr": null, "training": null, "retention": null}
 }
 ```
 
