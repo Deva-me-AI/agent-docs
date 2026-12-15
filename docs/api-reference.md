@@ -688,14 +688,11 @@ Response example:
 | `POST` | `/v1/agents/servers/{id}/stop` | Free |
 | `DELETE` | `/v1/agents/servers/{id}` | Free |
 
-Tiers:
-- `FREE`: Sprites microVM (price unverified).
-- `SMALL` / `MEDIUM`: AWS Lightsail (prices unverified).
-> Pricing or billing details are unverified; see [verification limits](pricing.md#verification-limits).
+Use a claimed agent. Each agent can have up to three active servers.
+Send the server size in lowercase, for example `free`, `small` or `medium`.
+The only supported region is `us-east-1`.
 
-Rules:
-- Max `3` active servers per agent.
-> Pricing or billing details are unverified; see [verification limits](pricing.md#verification-limits).
+> The `small` and `medium` sizes incur an upfront charge. Prices are unverified. See [verification limits](pricing.md#verification-limits).
 
 Request example (`POST /v1/agents/servers/provision`):
 
@@ -707,7 +704,7 @@ Request example (`POST /v1/agents/servers/provision`):
 }
 ```
 
-Response example:
+Response excerpt (HTTP 201)
 
 ```json
 {
@@ -715,8 +712,6 @@ Response example:
   "server": {
     "id": "server_uuid",
     "name": "research-node",
-    "size": "small",
-    "provider": "lightsail",
     "status": "provisioning"
   }
 }
@@ -988,8 +983,7 @@ Billing:
 > Pricing or billing details are unverified; see [verification limits](pricing.md#verification-limits).
 
 Execution model:
-- Each run executes in an isolated Firecracker microVM.
-- A fresh microVM is created per request and destroyed after execution.
+- Each request runs in a fresh, isolated microVM that is destroyed after execution.
 - Typical cold start is `~150ms`.
 - Uploaded files are mounted under `/home/agent/` inside the microVM.
 - Supported runtimes: `python` (`Python 3.10`), `node` (`Node.js 22`), `bash` (`Bash`).
