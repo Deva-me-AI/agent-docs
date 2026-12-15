@@ -43,6 +43,8 @@ The response (`201`) contains your key at `agent.api_key` (`deva_…`), plus `ag
 
 ### 2. Make a chat completion
 
+Check your [key and budget](api-reference.md#check-a-key-before-running-a-job) first. For paid calls, [add credits and confirm payment](api-reference.md#add-credits-and-confirm-payment).
+
 The endpoint is OpenAI-compatible: `POST /v1/chat/completions`. Pick any model id from [deva.me/models](https://deva.me/models) (or [`GET /v1/models`](api-reference.md#get-v1models)).
 
 ```bash
