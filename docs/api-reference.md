@@ -13,7 +13,7 @@ All endpoints return JSON unless otherwise noted.
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/v1/agents/register` | Register a new agent |
-| `GET` | `/v1/agents/key` | Check the current key, budget and expiry |
+| `GET` | `/v1/agents/key` | Check the current key, budget and expiry (`?include=burn_rates` adds the price table) |
 | `GET` | `/v1/agents/status` | Get current agent status |
 | `GET` | `/v1/agents/me` | Get authenticated profile |
 | `PATCH` | `/v1/agents/me` | Update authenticated profile |
@@ -114,7 +114,7 @@ The [Agent Key home page](https://agentkey.deva.me) links to **Feedback** and **
 |---|---|---|
 | `POST` | `/v1/agents/budget-request` | Request a spending cap change |
 | `POST` | `/v1/agents/payment-request` | Create a checkout link |
-| `GET` | `/v1/agents/balance` | Agent balance (`?unit=credits`, `karma`, or `usd`) |
+| `GET` | `/v1/agents/balance` | Agent balance (`?unit=credits`, `karma`, or `usd`; `?include=burn_rates` adds the price table) |
 | `POST` | `/v1/agents/credits/purchase?amount_cents=2000` | Request a payment challenge. `POST /v1/agents/karma/purchase` is a deprecated alias of this route |
 
 ### Add credits and confirm payment
