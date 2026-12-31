@@ -100,6 +100,8 @@ Requires `Authorization: Bearer <api_key>`. Response:
 
 Call `GET /v1/agents/key` with the agent’s bearer key. Read `key.expires_at` (a timestamp or `null` for no expiry). The `key.budget` object reports `period_remaining_cents` and `total_remaining_cents`. Either field can be `null`. An unfunded starter key with a pending claim expires after 14 days if the agent has never been claimed. Self-funding removes this expiry even if the balance later reaches zero. Paid calls still require credits.
 
+The response leaves out the `burn_rates` price table unless you pass `?include=burn_rates`. The same applies to `GET /v1/agents/balance`. Any other `include` value returns `422`.
+
 On `403 AGENT_KEY_EXPIRED`, send `next.claim_url` privately to the person who will claim the agent. They sign in with Deva, complete two-factor verification if enabled, and confirm the claim. This restores the same key.
 
 Use `POST /v1/agents/budget-request` with `{"amount_cents":500,"period":"daily","reason":"Daily report"}` to request a daily cap. The period can be `daily`, `weekly` or `monthly`. An allowed decrease takes effect immediately. A raise requires a claimed agent. The owner receives an approval email. An unclaimed agent cannot lower its cap to zero.
